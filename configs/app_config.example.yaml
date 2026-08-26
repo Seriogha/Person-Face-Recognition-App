@@ -1,0 +1,29 @@
+model:
+  yolo_weights: "models/pretrained/yolo26m.pt"
+  confidence_threshold: 0.35
+  iou_threshold: 0.5
+  tracker_config: "configs/botsort_custom.yaml"
+
+video:
+  source: 0  # webcam için 0, video dosyası için path (ör. "data/raw_videos/ornek.mp4")
+  show_live: true
+  save_output: false
+  output_dir: "outputs/videos"
+  data_dir: "outputs/counts"
+  debug: false   # true: her yeni ham track_id icin "[TAKİP] Yeni HAM ID atandı" logu
+  face_recognition: true
+  appearance_memory: true
+  # Yuzle taninan bir kisinin govde-gorunumunu de ogrenip, yuzu gorunmeden
+  # donen isimsiz bir track'i yuksek esik+cift-dogrulama ile GERCEK
+  # kimligine baglamayi dener. Yanlis sonucun bedeli daha yuksek (baskasinin
+  # kaydina yanlis kisinin gorunumunu yazmak), dikkatli kullan.
+  appearance_named_matching: true
+
+face:
+  chroma_path: "models/faces/chroma_db"       # kalici yuz galerisi -- enroll_faces.py yazar
+  identity_db_path: "models/faces/identity_store.db"   # kalici kimlik+olay deposu
+  # Galeride eslesmeyen ama kalite kapisindan gecen bir yuz gorulunce
+  # sistem kendisi "Kişi_NNN" olarak kaydetsin mi. false: sadece mevcut
+  # galeriyle eslestirir, yeni kayit acmaz.
+  auto_enroll: true
+  camera_id: "default"   # coklu kamera kapsam disi (bilerek) -- sema hazir, mantik kurulmadi

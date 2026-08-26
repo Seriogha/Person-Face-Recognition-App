@@ -1,0 +1,18 @@
+tracker_type: botsort
+# bytetrack_custom.yaml ile ayni esikler, occlusion toleransi icin bilincli sapmalarla.
+track_high_thresh: 0.3
+track_low_thresh: 0.1
+new_track_thresh: 0.4
+track_buffer: 120        # kare cinsinden hafiza -- bkz. src/core/track_liveness.py
+match_thresh: 0.9
+fuse_score: true
+
+# BoT-SORT'a ozgu ayarlar
+gmc_method: none          # sabit kamera -- optik akis kompanzasyonuna gerek yok
+with_reid: true            # occlusion sonrasi gorunum-tabanli eslestirme, ID degisimini azaltir
+# DIKKAT: model:"auto" YOLO26 (end2end=True) ile calismiyor -- Ultralytics
+# sessizce genel amacli bir siniflandirma modeli (yolo26n-cls.pt) indirip
+# kullaniyor. ReID icin ozel egitilmis modeli dogrudan gosteriyoruz.
+model: "models/pretrained/yolo26n-reid.onnx"
+proximity_thresh: 0.5      # Ultralytics varsayilani, baslangic noktasi
+appearance_thresh: 0.8     # Ultralytics varsayilani, baslangic noktasi

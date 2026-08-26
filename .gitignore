@@ -1,0 +1,35 @@
+# --- Python ---
+venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# --- Editor / araç klasörleri ---
+.vscode/
+.claude/
+
+# --- Gerçek yüz verisi ve kimlik veritabanı ---
+# KİŞİSEL VERİ (biyometrik) -- isimli fotoğraflar, embedding'ler, giriş/çıkış
+# zaman damgaları. Bunlar ASLA public bir repoya girmemeli.
+data/known_faces/
+models/faces/
+faces_backup_*/
+*.db
+*.db-shm
+*.db-wal
+
+# --- Ham kamera görüntüleri ---
+# Kurumun kendi güvenlik kamerası kayıtları.
+data/raw_videos/
+
+# --- Model ağırlıkları (büyük binary dosyalar) ---
+models/pretrained/
+
+# --- Uygulama çıktıları ---
+# Video/CSV çıktıları isim + zaman damgası içerebilir.
+outputs/
+
+# --- Gerçek ayar dosyası ---
+# Kurumsal kamera adları/yolları içerir -- yerine configs/app_config.example.yaml
+# commit ediliyor, gerçek dosya asla repoya girmiyor.
+configs/app_config.yaml
