@@ -73,7 +73,7 @@ class AddPersonPage(QWidget):
         name_row = QHBoxLayout()
         name_row.addWidget(QLabel("Ad Soyad:"))
         self.name_input = QLineEdit()
-        self.name_input.setPlaceholderText("ör. Server Ahıskalı")
+        self.name_input.setPlaceholderText("ör. Ad Soyad")
         name_row.addWidget(self.name_input, stretch=1)
         form_layout.addLayout(name_row)
 
