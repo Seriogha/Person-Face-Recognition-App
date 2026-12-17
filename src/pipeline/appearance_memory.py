@@ -33,18 +33,18 @@
 # yerine o gozlemle hemen resolve_unknown'a dusulur.
 #
 # Esik=0.70'te olculen tek-denemelik yanlis-pozitif orani %0.4 (bkz.
-# identity_registry.py NAMED_BODY_MATCH_THRESHOLD). Cift-dogrulamanin
-# bunu karesine indirdigi varsayimi YANLIS cikti -- gercek olculen
+# identity_registry.py NAMED_BODY_MATCH_THRESHOLD). Cift dogrulama bu
+# orani karesine indirmez -- gercek olculen
 # bilesik oran %0.35 (iki "vurus" bagimsiz degil, ayni kiyafetli kisi
 # cifti ikinci denemede de ayni hatayi tekrarlar). Guvenlik asil
 # MIN_NAMED_BODY_MATCH_HITS'ten degil esigin yuksekliginden geliyor --
 # ozellik bu yuzden varsayilan kapali.
 #
-# 2026-08-20: gercek veride 0.70 esigi neredeyse HIC tetiklenmiyordu
+# 0.70 esigi tek basina gercek veride neredeyse HIC tetiklenmez
 # (85sn/8 kisilik kalabalikta 1735 denemeden 0 eslesme) -- ayni-kisi
-# benzerliginin MEDYANI (0.649) esigin ALTINDAYDI. Kiyafet rengi (HSV
-# histogrami, bkz. _color_histogram) ReID'den BAGIMSIZ ikinci bir kanit
-# olarak eklendi -- esigin 0.55-0.70 arasindaki "yumusak bolgesinde"
+# benzerliginin MEDYANI (0.649) esigin ALTINDA. Bu yuzden kiyafet rengi
+# (HSV histogrami, bkz. _color_histogram) ReID'den BAGIMSIZ ikinci bir
+# kanit olarak kullanilir -- esigin 0.55-0.70 arasindaki "yumusak bolgesinde"
 # renk de tutarsa kabul edilir (bkz. identity_registry.py
 # NAMED_BODY_SOFT_THRESHOLD/NAMED_BODY_COLOR_THRESHOLD).
 # =====================================================================
@@ -72,9 +72,9 @@ NAMED_MATCH_CONFIRM_INTERVAL_SEC = 1.5
 # --- Devamlilik dogrulamasi: ham tracker'in KENDI ID-switch hatasini yakalamak ---
 # Iki kisi yan yana/carpisarak gectiginde BoT-SORT'un KENDI ic kutu-ID
 # eslestirmesi bazen YANLIS yapilir -- ayni ham track_id ANSIZIN farkli bir
-# GERCEK kisiye ait olmaya baslar, ama biz o track_id icin ONCEDEN cozulmus
-# eslesmeye (track_to_stable) korkusuzca guvenmeye devam ederdik -- ekranda
-# "iki kisinin ismi/etiketi karisti" gibi gorunur (gozlemlendi). Periyodik
+# GERCEK kisiye ait olmaya baslar; o track_id icin daha once cozulmus
+# eslesmeye (track_to_stable) kosulsuz guvenilirse ekranda "iki kisinin
+# ismi/etiketi karisti" gibi gorunur. Periyodik
 # tazelemede taze embedding, o track'in ONCEKI embedding'iyle karsilastirilir.
 # Gercek veride (bkz. identity_registry.py NAMED_BODY_MATCH_THRESHOLD yorumu,
 # AYNI yolo26n-reid.onnx modeli) intra/inter dagilimlari CAKISIYOR (intra min
@@ -224,12 +224,11 @@ class AppearanceMemory:
         # Halihazirda cozulmus (isimsiz) track'lerden birini (round-robin)
         # periyodik tazele -- poz/isik degistikce embedding guncel kalsin,
         # registry'deki kayit da taze kalsin (bu, expire suresini de
-        # sifirlar -- bkz. identity_registry.py). track_to_stable ARTIK
-        # (enable_named_match ile) pozitif id de tutabiliyor -- isaretine
-        # gore DOGRU registry metoduna yonlendiriliyor (2026-08-18 duzeltmesi:
-        # eskiden hep update_unknown_embedding cagrilirdi, pozitif id icin
-        # bu SESSIZCE hicbir sey yapmiyordu, dogrulanmis bir eslesme zamanla
-        # "bayatlardi").
+        # sifirlar -- bkz. identity_registry.py). track_to_stable
+        # (enable_named_match ile) pozitif id de tutabilir -- isaretine
+        # gore DOGRU registry metoduna yonlendirilir (update_unknown_embedding
+        # pozitif id icin hicbir sey yapmaz; dogrulanmis bir eslesme
+        # aksi halde zamanla "bayatlar").
         now = time.time()
         ongoing = [t for t in active_unnamed if t in self.track_to_stable]
         priority_ongoing = [t for t in ongoing if t in priority_tids]
@@ -257,7 +256,7 @@ class AppearanceMemory:
                     self._consistency_miss_streak[tid] = 0
 
                 if self._consistency_miss_streak.get(tid, 0) >= CONSISTENCY_MISS_STREAK:
-                    # Ham track_id ARTIK farkli birine ait gibi -- eski
+                    # Ham track_id farkli birine gecmis gorunuyor -- eski
                     # eslesme atilir, SIFIRDAN cozulur (bkz. dosya basi NOT).
                     old_person_id = self.track_to_stable[tid]
                     self._consistency_miss_streak[tid] = 0
@@ -344,9 +343,9 @@ class AppearanceMemory:
                 del self._named_match_candidates[tid]
                 self.track_to_stable[tid] = candidate["identity_id"]
                 self.active_embeddings[tid] = embedding
-                # Bu olay ONCEDEN sessizdi -- ekranda/CSV'de gorunse bile
-                # NEDEN oldugu belli olmuyordu (bkz. tracking_pipeline.py
-                # ekran-etiketi duzeltmesi). face_identifier.py'deki mekansal
+                # Bu eslesme loglanir -- ekranda/CSV'de gorundugunde
+                # NEDEN oldugu anlasilsin diye (bkz. tracking_pipeline.py
+                # ekran etiketi). face_identifier.py'deki mekansal
                 # yeniden-baglanti loguyla AYNI desen.
                 resolved_name = self.registry.get_name(candidate["identity_id"]) or f"identity_id={candidate['identity_id']}"
                 print(f"[BİLGİ] Gövdeyle isimli eşleşme: ham track {tid} -> \"{resolved_name}\" "

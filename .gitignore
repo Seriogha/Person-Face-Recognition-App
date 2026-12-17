@@ -6,7 +6,6 @@ __pycache__/
 
 # --- Editor / araç klasörleri ---
 .vscode/
-.claude/
 
 # --- Gerçek yüz verisi ve kimlik veritabanı ---
 # KİŞİSEL VERİ (biyometrik) -- isimli fotoğraflar, embedding'ler, giriş/çıkış

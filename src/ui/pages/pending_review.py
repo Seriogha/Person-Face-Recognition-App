@@ -5,7 +5,7 @@
 # isimlendirme/birlestirme/silme -- review_identities.py'nin (list-pending/
 # rename/merge/delete) CLI mantiginin AYNISI, sadece Qt tablo uzerinden.
 # Canli izleme calisirken SQLite dosya kilidi riski nedeniyle devre disi
-# birakilir (bkz. plan dosyasindaki NOT / diger sayfalarla ayni desen).
+# birakilir (diger sayfalarla ayni desen).
 # =====================================================================
 
 from PySide6.QtCore import Qt
@@ -97,9 +97,9 @@ class PendingReviewPage(QWidget):
             store.close()
 
         # "Bos" durumunda asagida setSpan ile TUM satiri birlestiriyoruz --
-        # bu span bir SONRAKI refresh'te (artik satir varken) temizlenmezse
-        # Qt eski birlesmis hucreyi yeni icerigin UZERINE tasiyor, ilk satir
-        # bozuk/dev butonlar olarak gorunuyordu (gozlemlendi). Her refresh
+        # bu span bir SONRAKI refresh'te (satir varken) temizlenmezse
+        # Qt eski birlesmis hucreyi yeni icerigin UZERINE tasir, ilk satir
+        # bozuk/dev butonlar olarak gorunur. Bu yuzden her refresh
         # ONCE tum span'leri temizler.
         self.table.clearSpans()
         self.table.setRowCount(len(rows))

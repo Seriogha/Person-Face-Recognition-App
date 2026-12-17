@@ -105,7 +105,7 @@ def _enroll_person(app, collection, identity_store, person_dir: Path):
                   f"en yüksek güvenlisi kullanılıyor.")
         best_face = max(faces, key=lambda f: f.det_score)
 
-        # ID = "Isim::dosyaadi" -- ayni fotografi tekrar enroll edersen ayni
+        # ID = "Isim::dosyaadi" -- ayni fotograf tekrar enroll edilirse ayni
         # ID'ye upsert olur (guncellenir), yeni bir kayit ACILMAZ.
         ids.append(f"{name}::{img_path.name}")
         embeddings.append(best_face.normed_embedding.tolist())

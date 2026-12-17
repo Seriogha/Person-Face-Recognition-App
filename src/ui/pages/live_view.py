@@ -3,7 +3,7 @@
 # ---------------------------------------------------------------------
 # Canli izleme sayfasi: kaynak sec (webcam/dosya) -> Baslat/Durdur ->
 # CaptureWorker'in yaydigi kareleri QLabel'e basar. Video karesinin
-# uzerine ARTIK istatistik yazisi basilmiyor (pipeline.show_stats_overlay
+# uzerine istatistik yazisi basilmaz (pipeline.show_stats_overlay
 # =False, bkz. capture_worker.py) -- tum sayilar bu sayfadaki kartlarda:
 #   - "Canli" satiri: o an kadrajda kim var / bu oturumda ne oldu.
 #   - "Veritabani" satiri: identity_store.db'deki TUM ZAMANLARIN ozeti

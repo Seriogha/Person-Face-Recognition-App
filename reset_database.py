@@ -3,14 +3,14 @@
 # ---------------------------------------------------------------------
 # identity_store.db + chroma_db'yi sifirlar -- test/gelistirme sirasinda
 # tekrar tekrar "temiz" baslamak icin. VARSAYILAN OLARAK YEDEK ALMAZ
-# (sik kullanildigi icin bilerek) -- istersen --backup ile models/
-# faces_backup_<zaman damgasi>/ altina kopyalatabilirsin. main.py/
+# (sik kullanildigi icin bilerek) -- --backup verilirse once models/
+# faces_backup_<zaman damgasi>/ altina kopyalanir. main.py/
 # enroll_faces.py/review_identities.py ile AYNI ANDA calistirma (SQLite
 # dosya kilidi).
 #
 # TEK GOREVI SILMEK -- kimseyi otomatik geri EKLEMEZ (bilerek, enroll_
 # faces.py'nin isine karismasin diye). Sifirladiktan sonra isimli
-# kisileri geri istiyorsan ayrica `python enroll_faces.py` calistir.
+# kisiler `python enroll_faces.py` ile yeniden eklenir.
 # =====================================================================
 
 import argparse
@@ -33,11 +33,11 @@ def _release_chroma_clients():
     Chroma, ayni path icin acilan PersistentClient'lari surec-genelinde
     paylasilan bir "sistem onbelleginde" tutuyor (bkz. GUI'nin pending_
     review.py/enrolled_people.py sayfalarinin actigi client'lar) -- SADECE
-    onbellek sozlugunu bosaltmak (clear_system_cache) YETERSIZ kaliyordu
-    (gozlemlendi): chromadb 1.5.9 Rust bindings kullaniyor, System.stop()
-    cagrilmadan referans dusurulunce dosya tutamaclari acik kalabiliyor,
-    bu da Windows'ta "WinError 32: dosya baska bir islem tarafindan
-    kullaniliyor" hatasina yol aciyordu. Once her sistemi durdurup SONRA
+    onbellek sozlugunu bosaltmak (clear_system_cache) YETERSIZ: chromadb
+    1.5.9 Rust bindings kullaniyor, System.stop() cagrilmadan referans
+    dusurulunce dosya tutamaclari acik kalabiliyor, bu da Windows'ta
+    "WinError 32: dosya baska bir islem tarafindan kullaniliyor"
+    hatasina yol aciyor. Once her sistemi durdurup SONRA
     onbellegi temizlemek dosya kilidini gercekten birakiyor.
     """
     for system in list(SharedSystemClient._identifier_to_system.values()):

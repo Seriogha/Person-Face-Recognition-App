@@ -7,14 +7,13 @@
 # pipeline bir sonraki karede kendini temiz kapatir (bkz. tracking_
 # pipeline.py'deki stop_event kancasi).
 #
-# ONEMLI: kendi "stopped" sinyalimizi ELLE yaymiyoruz -- QThread'in
-# HAZIR "finished" sinyali kullaniliyor. Elle sinyal, run() donmeden
-# HEMEN ONCE (worker thread icinde) tetiklenip UI tarafinda hemen
-# self.worker=None yapiliyordu; bu, C++ tarafindaki thread nesnesi
-# henuz TAM kapanmadan son Python referansinin dusmesine (ve CUDA/
-# onnxruntime oturumlari thread icinde cop toplanirken uygulamanin
-# rastgele cokmesine, gozlemlendi) yol aciyordu. finished sinyali Qt
-# tarafindan thread GERCEKTEN bittikten SONRA yayilir -- guvenli.
+# ONEMLI: elle bir "stopped" sinyali yayilmaz -- QThread'in HAZIR
+# "finished" sinyali kullanilir. Elle yayilan bir sinyal run() donmeden
+# HEMEN ONCE (worker thread icinde) tetiklenir; UI tarafi bunun uzerine
+# self.worker=None yaparsa C++ tarafindaki thread nesnesi henuz TAM
+# kapanmadan son Python referansi duser ve CUDA/onnxruntime oturumlari
+# thread icinde cop toplanirken uygulama rastgele cokebilir. finished
+# sinyali Qt tarafindan thread GERCEKTEN bittikten SONRA yayilir -- guvenli.
 # =====================================================================
 
 import threading

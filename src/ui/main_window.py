@@ -5,9 +5,9 @@
 # calisirken diger sayfalarin veritabanina yazan aksiyonlarinin devre
 # disi kalmasi burada koordine edilir (bkz. live_view.capturing_changed).
 #
-# Onay Bekleyenler/Kayıtlı Kişiler/Veritabanı ARTIK ayri sidebar girisleri
-# DEGIL -- kullanici geri bildirimiyle (hepsi "veritabani isleri") tek bir
-# "Veritabanı" sayfasi altinda sekmelere toplandi (bkz. database_hub.py).
+# Onay Bekleyenler/Kayıtlı Kişiler/Yeni Kişi Ekle/Bakım ayri sidebar
+# girisleri degil, tek bir "Veritabanı" sayfasi altinda sekmelerdir
+# (bkz. database_hub.py).
 # =====================================================================
 
 from PySide6.QtWidgets import (

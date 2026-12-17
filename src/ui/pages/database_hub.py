@@ -1,12 +1,10 @@
 # =====================================================================
 # database_hub.py
 # ---------------------------------------------------------------------
-# Eskiden 4 ayri sidebar sayfasi olan (Onay Bekleyenler/Kayıtlı Kişiler/
-# Veritabanı/-- artik + Yeni Kişi Ekle) hepsini TEK bir "Veritabanı"
-# sayfasi altinda sekmeler halinde toplar -- kullanici geri bildirimi:
-# ayri sidebar girisleri gereksiz kalabalikti, hepsi "veritabani isleri".
-# Alt sayfalarin KENDI SINIFLARINA dokunulmadi, sadece bir QTabWidget
-# icine yerlestirildi.
+# Veritabani islerini (Onay Bekleyenler / Kayıtlı Kişiler / Yeni Kişi Ekle /
+# Bakım) TEK bir "Veritabanı" sayfasi altinda sekmeler halinde toplar.
+# Her sekme kendi sayfa sinifidir, burada sadece bir QTabWidget icine
+# yerlestirilir.
 # =====================================================================
 
 from PySide6.QtWidgets import QLabel, QTabWidget, QVBoxLayout, QWidget

@@ -2,13 +2,12 @@
 # track_liveness.py
 # ---------------------------------------------------------------------
 # appearance_memory.py ve face_identifier.py'nin paylastigi "bu karede
-# aktif degil = kayip, onbellekten sil" mantigi -- ayri ayri yazilinca
-# AYNI hataya yol acmisti: BoT-SORT bir kisiyi 90+ karelik bir bosluktan
-# sonra bile AYNI ham track_id ile geri getirebiliyor (track_buffer,
-# configs/botsort_custom.yaml -- KARE sayisi, sure degil), ama eski kod
-# tek karelik yoklukta hemen siliyordu; track donunce "hic gormedim"
-# sanilip yanlislikla yeni ID basiliyordu (gozlemlendi: 18 gercek track'ten
-# 40 "gorunum" ID'si dogmustu).
+# aktif degil = kayip, onbellekten sil" mantigi, tek yerde. BoT-SORT bir
+# kisiyi 90+ karelik bir bosluktan sonra bile AYNI ham track_id ile geri
+# getirebiliyor (track_buffer, configs/botsort_custom.yaml -- KARE sayisi,
+# sure degil). Tek karelik yoklukta silmek, track donunce "hic gormedim"
+# sanilip yanlislikla yeni ID basilmasina yol acar (olcum: bu durumda 18
+# gercek track'ten 40 "gorunum" ID'si cikiyor).
 #
 # Wall-clock degil KARE SAYAÇLI calisir -- pipeline degisken FPS'te
 # isliyor, track_buffer kare cinsinden bir sinir; sure tabanli bir grace

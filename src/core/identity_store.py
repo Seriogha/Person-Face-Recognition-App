@@ -66,7 +66,7 @@ class IdentityStore:
         Path(db_path).parent.mkdir(parents=True, exist_ok=True)
         self.camera_id = camera_id
         self._conn = sqlite3.connect(db_path)
-        # WAL: enroll_faces.py/main.py'deki gibi AYNI ANDA yazma hala
+        # WAL: enroll_faces.py/main.py'deki gibi AYNI ANDA yazma yine
         # yasak (review_identities.py de buna dahil, bkz. dosya yorumlari)
         # ama WAL en azindan salt-okunur komutlarin (list-pending, show)
         # main.py acikken kilitlenmeden calismasina izin veriyor.
@@ -173,7 +173,7 @@ class IdentityStore:
 
     def mark_merged(self, source_id, into_id):
         """
-        source_id ARTIK kullanilmiyor sayilir -- gecmis events satirlari
+        Birlestirmeden sonra source_id kullanilmiyor sayilir -- gecmis events satirlari
         (FK gecerliligi icin) SILINMIYOR, sadece identities.status
         'merged' oluyor. Chroma tarafindaki embedding tasima islemi
         (identity_id metadata'sini into_id'ye guncelleme) BURADA

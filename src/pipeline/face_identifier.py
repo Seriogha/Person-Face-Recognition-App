@@ -7,12 +7,12 @@
 # taramasi yok. Bir isim koleksiyonda SILINMEDEN kalir -- ayni anda
 # birden fazla track'e eslesebilmeli (ör. ayni kisi iki kez tespit).
 #
-# Deneme butcesi: karede kac kisi taninmamis olursa olsun toplamda
-# CHECK_INTERVAL_SEC'te bir deneme (round-robin) -- CUDA'da deneme
-# basina ~19ms oldugu icin (CPU'da ~0.4-0.5s) esik 1.0 -> 0.1 kucultuldu.
+# Deneme butcesi: CHECK_INTERVAL_SEC'te (0.1s) bir tur, turda en fazla
+# MAX_ATTEMPTS_PER_TICK_* deneme (round-robin). CUDA'da deneme basina
+# ~19ms, CPU'da ~0.4-0.5s.
 #
 # GPU: onnxruntime (CPU) ve onnxruntime-gpu ayni import alanini
-# paylasip cakistigi icin CPU surumu requirements'tan cikarildi (bkz.
+# paylasip cakistigi icin CPU surumu requirements'ta yok (bkz.
 # requirements.txt notu). ctx_id CUDA varsa 0 yoksa -1 (guvenli CPU
 # fallback). allowed_modules=['detection','recognition'] disindaki
 # modulleri (yas/cinsiyet/3D-landmark) atlayarak CPU'da bile crop
@@ -53,21 +53,20 @@ COLLECTION_NAME = "face_gallery"
 # 0.30 secildi -- inter max'in ~2 kati altinda (guvenli marj), canli
 # videodan kirpilan dusuk kaliteli yuzlere de tolerans birakiyor (intra
 # min'den daha rahat). Chroma cosine mesafesi = 1 - benzerlik, normalize
-# vektorde eski numpy.dot ile matematiksel olarak ayni.
+# vektorde numpy.dot ile matematiksel olarak ayni.
 SIMILARITY_THRESHOLD = 0.30
 DET_SIZE = (320, 320)
 CHECK_INTERVAL_SEC = 0.1
 FACE_GRACE_PERIOD_FRAMES = 120   # appearance_memory.py/botsort_custom.yaml track_buffer ile senkron
 
 # --- Kalabalik sahnede deneme butcesi ---
-# Eskiden CHECK_INTERVAL_SEC'te (100ms) SADECE 1 deneme yapilirdi, kadrajdaki
-# taninmamis kisi sayisindan BAGIMSIZ -- 7-8 kisilik kalabalikta round-robin
-# herkese ~700-800ms'de bir sira veriyordu (gozlemlendi: birileri kadrajda
-# sadece birkac saniye kalinca 3-4 deneme sansi buluyor, o anlarin hepsinde
-# acisi kotuyse HIC taninmadan cikabiliyordu). CUDA'da deneme basina ~19ms
-# oldugu icin (bkz. dosya basi NOT) bir turda birden fazla deneme
-# CHECK_INTERVAL_SEC'in (100ms) icine hala rahat sigiyor -- CPU'da
-# (~0.4-0.5s/deneme) bu FPS'i cokertir, o yuzden CPU'da eskisi gibi 1'de kalir.
+# Tur basina tek deneme, 7-8 kisilik kalabalikta round-robin ile herkese
+# ~700-800ms'de bir sira verir: kadrajda sadece birkac saniye kalan biri
+# 3-4 deneme sansi bulur, o anlarin hepsinde acisi kotuyse HIC taninmadan
+# cikabilir. CUDA'da deneme basina ~19ms oldugu icin (bkz. dosya basi NOT)
+# bir turda birden fazla deneme CHECK_INTERVAL_SEC'in (100ms) icine rahat
+# sigar. CPU'da (~0.4-0.5s/deneme) bu FPS'i cokertir, o yuzden CPU'da tur
+# basina 1 deneme yapilir.
 MAX_ATTEMPTS_PER_TICK_CUDA = 4
 MAX_ATTEMPTS_PER_TICK_CPU = 1
 
@@ -81,13 +80,13 @@ MAX_ATTEMPTS_PER_TICK_CPU = 1
 # "AYNI aday BIRDEN FAZLA kez, GERCEKTEN farkli anlarda tutarli cikarsa
 # kabul et" mantigi burada da uygulanir (bkz. _confirm_soft_named_match).
 # UC KATMANLI guvenlik (biri delinse digerleri tutar): (1) taban esik
-# 0.20, eski inter-max olcumunun (0.152) UZERINDE; (2) MIN_SOFT_MARGIN --
+# 0.20, inter-max olcumunun (0.152) UZERINDE; (2) MIN_SOFT_MARGIN --
 # en yakin komsu FARKLI bir kimlige en yakin 2. adaydan yeterince onde
 # olmali (iki isimli kisi karisik cikarsa KABUL ETME); (3) MIN_SOFT_
 # MATCH_HITS -- rastgele bir yabancinin sanla BIRDEN FAZLA kez ayni yanlis
 # kimlige, farkli zamanlarda, hem margin hem esigi gecerek denk gelmesi
 # cok dusuk ihtimal. Kabul edilince embedding GALERIYE eklenir (bkz.
-# _growth_eligible) -- bu kameranin gercek acisi ARTIK galeride de var,
+# _growth_eligible) -- boylece bu kameranin gercek acisi da galeriye girer,
 # sonraki gorunusler cogunlukla DOGRUDAN 0.30 esigini gecer.
 SOFT_SIMILARITY_THRESHOLD = 0.20
 # MIN_SOFT_MARGIN sadece bu yumusak dalda DEGIL, _match()'teki HER UC
@@ -117,12 +116,12 @@ MIN_ENROLL_OBSERVATION_GAP_SEC = 0.8   # sayilan gozlemler arasi min sure -- ard
                                         # ikinci bir gozlem zorlar (bkz. dosya basi NOT)
 
 # --- Otomatik ('auto') kayitlara eslesme -- yanlis-birlesme onleme ---
-# _match() eskiden kalite kontrolsuzdu -- 23 gercek auto-kayit birbirleriyle
-# en fazla 0.289 benzerlik veriyordu, dusuk kaliteli bir sorgu bu tavanin
+# Gercek veride 23 auto-kayit birbirleriyle en fazla 0.289 benzerlik
+# veriyor -- kalite kontrolu olmadan dusuk kaliteli bir sorgu bu tavanin
 # hemen ustunde SANSLA yanlis bir auto-kayda carpip iki farkli kisiyi ayni
-# "Kişi_NNN" etiketi altinda birlestirebiliyordu (gozlemlendi). Elle-
-# kaydedilenler (source='enrolled') icin SIMILARITY_THRESHOLD degismedi --
-# sadece 'auto' kaynakli eslesme sikilastirildi.
+# "Kişi_NNN" etiketi altinda birlestirebilir. Bu yuzden 'auto' kaynakli
+# eslesme daha siki; elle kaydedilenler (source='enrolled')
+# SIMILARITY_THRESHOLD kullanir.
 AUTO_SIMILARITY_THRESHOLD = 0.40   # olculen 0.289 tavanindan marjli, MIN_MATCH_HITS ile birlikte
 MIN_MATCH_HITS_BEFORE_LOCK = 2     # ayni track AYNI aday identity_id'yi 2 ayri denemede tutturmali
 
@@ -175,11 +174,11 @@ PRIORITY_REFRESH_INTERVAL_SEC = 0.3   # yakin temas sonrasi -- FACE_REFRESH_INTE
 # MARGIN UCU birden BOSTA kalabiliyor -- cunku track kaybolup DONDUGUNDE
 # yeniden sorgu, GALERI GENELINDE en yakin komsuyu ariyor ve bazen baska
 # birine KARARLI (belirsiz DEGIL, marj kontrolunun yakalayamayacagi kadar
-# net) sekilde yanlislikla kilitleniyor. Ama gozden kacan BEDAVA bir ipucu
-# var: bir track TAM O NOKTADA kayboluyorsa ve kisa sure sonra baska bir
-# track TAM O NOKTADA (ya da cok yakininda) douyorsa, bu neredeyse kesin
+# net) sekilde yanlislikla kilitleniyor. Maliyetsiz ek bir ipucu var: bir
+# track TAM O NOKTADA kayboluyorsa ve kisa sure sonra baska bir
+# track TAM O NOKTADA (ya da cok yakininda) doguyorsa, bu neredeyse kesin
 # AYNI kisi -- rastgele bir yabancinin TAM o pikselde, o kadar kisa surede
-# belirmesi ihtimal disi. Bu yuzden yeni bir track ilk gorulduğunde, once
+# belirmesi ihtimal disi. Bu yuzden yeni bir track ilk goruldugunde, once
 # GALERI GENELINDE degil, SADECE bu "mekansal aday"in kendi embedding'lerine
 # karsi (daha DUSUK bir esikle, SOFT_SIMILARITY_THRESHOLD -- guclu bagimsiz
 # kanit oldugu icin) kontrol edilir; tutarsa GLOBAL aramaya hic gerek kalmaz.
@@ -251,10 +250,10 @@ class FaceIdentifier:
         self.chroma_path = chroma_path   # face_thumbnails.py -- kucuk resimler chroma_db'nin YANINA yazilir
         self.collection = self._load_collection(chroma_path)
         # count() her karede tekrar tekrar sormamak icin BIR KERE olculup
-        # onbelleklendi -- ama otomatik kayit koleksiyonu OTURUM ICINDE
-        # buyutebiliyor artik (bkz. _maybe_auto_enroll), o yuzden orada
-        # elle True'ya cekiliyor. enroll_faces.py/review_identities.py hala
-        # AYNI ANDA calismamasi gereken AYRI process'ler (bkz. o dosyalardaki not).
+        # onbelleklenir. Otomatik kayit koleksiyonu OTURUM ICINDE
+        # buyutebildigi icin (bkz. _maybe_auto_enroll) orada elle True'ya
+        # cekilir. enroll_faces.py/review_identities.py AYNI ANDA
+        # calismamasi gereken AYRI process'ler (bkz. o dosyalardaki not).
         self.has_gallery = self.collection.count() > 0
 
         # registry: TrackingPipeline'dan gelen, AppearanceMemory ile PAYLASILAN
@@ -302,11 +301,9 @@ class FaceIdentifier:
     @staticmethod
     def _load_collection(chroma_path):
         # get_or_create: enroll_faces.py hic calistirilmamis olsa BILE
-        # (koleksiyon hic yoksa) otomatik kayit sifirdan baslayabilsin diye
-        # -- eskiden get_collection() ile "yoksa None don" davranisi vardi,
-        # o zaman auto-enroll icin de koleksiyon lazim oldugundan artik
-        # gecerli degil. enroll_faces.py'deki _get_collection ile AYNI
-        # yapilandirma (hnsw/cosine).
+        # (koleksiyon hic yoksa) otomatik kayit sifirdan baslayabilsin diye.
+        # enroll_faces.py'deki _get_collection ile AYNI yapilandirma
+        # (hnsw/cosine).
         client = chromadb.PersistentClient(path=chroma_path)
         collection = client.get_or_create_collection(
             COLLECTION_NAME,
@@ -332,8 +329,9 @@ class FaceIdentifier:
         names: taninmiyorsa/kaydedilmediyse None, aksi halde gercek isim ya
         da "Kişi_NNN" gibi gecici etiket.
         statuses: 'named' | 'pending_review' | None (henuz hic cozulmedi).
-        Zaten taninmis track'ler icin tekrar kontrol YAPILMAZ. Bu karede
-        toplamda EN FAZLA BIR deneme yapilir (throttle, yukaridaki not (1)).
+        Zaten taninmis track'ler icin tekrar kontrol YAPILMAZ. Cozulmemis
+        track'ler icin CHECK_INTERVAL_SEC'te bir tur, turda en fazla
+        MAX_ATTEMPTS_PER_TICK_* deneme yapilir (bkz. dosya basi NOT).
         priority_tids: yakin zamanda baska bir kutuyla cakismis track_id'ler
         (bkz. tracking_pipeline.py) -- bunlar devamlilik dogrulamasinda
         normal butceyi beklemez, cok daha sik kontrol edilir.
@@ -364,9 +362,9 @@ class FaceIdentifier:
 
         # Bir kisi AYNI ANDA iki yerde OLAMAZ -- su an baska bir GORUNEN
         # track'e atanmis bir identity_id'ye yeni bir eslesme (bkz. _match/
-        # _confirm_auto_match/_confirm_soft_named_match) izin verilmez
-        # (bkz. dosya basi NOT: gozlemlendi, iki farkli kisi ayni anda ayni
-        # "Kişi_NNN" etiketini almisti).
+        # _confirm_auto_match/_confirm_soft_named_match) izin verilmez --
+        # aksi halde iki farkli kisi ayni anda ayni "Kişi_NNN" etiketini
+        # alabilir.
         self._active_identity_ids_this_frame = {r[0] for r in resolved if r is not None}
 
         if self.has_gallery or self.auto_enroll_enabled:
@@ -574,7 +572,7 @@ class FaceIdentifier:
                 similarity = 1.0 - distance   # cosine mesafesi -> benzerlik (bkz. yukaridaki NOT)
                 metadata = result["metadatas"][0][0]
                 winning_id = result["ids"][0][0]   # bkz. _record_hit/MAX_LEARNED_EMBEDDINGS_PER_IDENTITY NOT
-                source = metadata.get("source", "enrolled")   # damgasiz eski kayit = enrolled
+                source = metadata.get("source", "enrolled")   # source alani olmayan kayit = enrolled
 
                 second_similarity = None
                 if len(result["ids"][0]) > 1:
@@ -590,8 +588,8 @@ class FaceIdentifier:
                             return None   # iki isimli aday birbirine cok yakin (bkz. dosya basi NOT)
                         identity_id = metadata.get("identity_id")
                         if identity_id is None:
-                            # Eski (identity_id damgalamadan once yazilmis) kayit --
-                            # isimden SQLite'ta bul/olustur, bkz. identity_store.py.
+                            # identity_id damgasi olmayan kayit -- isimden
+                            # SQLite'ta bul/olustur, bkz. identity_store.py.
                             identity_id = self.registry.get_or_create_named(metadata["name"])
                         if identity_id in self._active_identity_ids_this_frame:
                             return None   # ayni anda baska bir track zaten bu kimlikte (bkz. resolve() basi NOT)
@@ -609,24 +607,19 @@ class FaceIdentifier:
                         # bir adayi dogrularken hem paralelde yeni bir anonim
                         # kimlik acmaya baslamasin diye).
                         #
-                        # 2026-08-20: quality_ok ARTIK burada SART DEGIL --
-                        # gercek veride gozlemlendi: benzerlik bu bolgeye
-                        # giren ("bu galiba filanca") bir kare sirf o anki
+                        # quality_ok burada SART DEGIL: benzerligi bu bolgeye
+                        # giren ("bu galiba filanca") bir kare, sirf o anki
                         # acisi/netligi otomatik-kayit kalite kapisini
-                        # gecemedigi icin bu daldan HIC gecmiyordu, asagidaki
-                        # auto-enroll'a duserek AYNI kisi icin YENI bir
-                        # yabanci kaydi aciyordu (gozlemlendi: enrolled bir
-                        # kisi galeriyle 0.258 benzerlik verdigi halde,
-                        # kalite kapisinda takilip kendi "Kişi_NNN" kopyasini
-                        # aldi). Guvenlik hala var: MIN_SOFT_MATCH_HITS (3)
-                        # + SOFT_MATCH_MIN_GAP_SEC cok-vurus dogrulamasi
-                        # degismedi -- SADECE "aday olarak biriktirmeye
-                        # baslama" sarti gevsetildi, "kilitlenme" sarti degil.
-                        # quality_ok GALERIYE ekleme kararinda (asagida,
-                        # bkz. _confirm_soft_named_match) hala kullaniliyor
-                        # -- kotu bir kare ASLA kalici referans olarak
-                        # SAKLANMAZ, sadece "bu kisi olabilir" kanitina
-                        # SAYILIR.
+                        # gecemedigi icin auto-enroll'a duserse AYNI kisi
+                        # icin YENI bir yabanci kaydi acilir (gercek veride
+                        # galeriyle 0.258 benzerlik veren kayitli bir kisi
+                        # bu yolla kendi "Kişi_NNN" kopyasini alabiliyor).
+                        # Guvenlik cok-vurus dogrulamasindan gelir:
+                        # MIN_SOFT_MATCH_HITS (3) + SOFT_MATCH_MIN_GAP_SEC.
+                        # quality_ok GALERIYE ekleme kararinda (bkz.
+                        # _confirm_soft_named_match) kullanilir -- kotu bir
+                        # kare ASLA kalici referans olarak SAKLANMAZ, sadece
+                        # "bu kisi olabilir" kanitina SAYILIR.
                         if second_similarity is not None and (similarity - second_similarity) < MIN_SOFT_MARGIN:
                             return None   # iki isimli aday birbirine cok yakin -- bu denemede karar verme
                         identity_id = metadata.get("identity_id")
@@ -648,8 +641,8 @@ class FaceIdentifier:
                         # ayni aciklama isimli-yumusak dalda) KILITLENME -- bir
                         # track kaybolup GERI DONDUGUNDE (ör. yakin temas
                         # sonrasi) yanlis, ama YETERINCE benzer bir baska
-                        # kimlige atlamasin (gozlemlendi: iki kisi cok kisa
-                        # sure arayla YER DEGISTIRIR gibi yanlis kilitlenmisti).
+                        # kimlige atlamasin -- aksi halde iki kisi cok kisa
+                        # sure arayla YER DEGISTIRIR gibi yanlis kilitlenebilir.
                         if second_similarity is not None and (similarity - second_similarity) < MIN_SOFT_MARGIN:
                             return None
                         identity_id = metadata["identity_id"]
@@ -710,8 +703,8 @@ class FaceIdentifier:
         adayi MIN_SOFT_MATCH_HITS kez, birbirinden en az SOFT_MATCH_MIN_
         GAP_SEC araliklarla (gercekten farkli an/poz) tutturmali.
 
-        2026-08-20: cagiran (_match) artik quality_ok=False olan kareleri
-        de buraya "aday" olarak gonderebiliyor (bkz. cagirandaki NOT) --
+        Cagiran (_match) quality_ok=False olan kareleri de buraya "aday"
+        olarak gonderebilir (bkz. cagirandaki NOT) --
         KIMLIK onayi (return degeri) kalite'den BAGIMSIZ, ama GALERIYE
         yazilacak embedding icin ayrica en iyi KALITELI karenin izi
         tutulur (quality_embedding/quality_det_score). Hicbir vuruş
@@ -781,8 +774,7 @@ class FaceIdentifier:
         kirpimi, bkz. _face_crop) ayni vector_id ile bir kucuk resim de
         diske yazilir (bkz. src/core/face_thumbnails.py) -- kullanicinin
         GUI'den "bu kisi gercekten ayni mi" diye gozle kontrol edebilmesi
-        icin. None ise (ör. bu cagiran icin henuz face_image takip
-        edilmiyorsa) sadece embedding eklenir, resim atlanir.
+        icin. None ise sadece embedding eklenir, resim atlanir.
         """
         existing = self.collection.get(where={"identity_id": identity_id}, include=["embeddings", "metadatas"])
         # DIKKAT: existing["embeddings"] bir numpy array/liste -- "or []" ile
@@ -830,7 +822,7 @@ class FaceIdentifier:
         MIN_ENROLL_OBSERVATION_GAP_SEC araliklarla gecince, biriken TUM
         gozlemler AYRI vektorler olarak yeni bir "Kişi_NNN" kimligine kaydedilir
         (status='pending_review') -- tek pozun/anin degil, birden fazla farkli
-        pozun galeriye girmesi, kisi acidan degistirip donduğunde (bkz. dosya
+        pozun galeriye girmesi, kisi aci degistirip dondugunde (bkz. dosya
         basi not) eslesme sansini artirir. Tek kotu karede kayit ACILMAZ.
         """
         if not quality_ok:

@@ -26,9 +26,9 @@ import numpy as np
 
 UNKNOWN_SIMILARITY_THRESHOLD = 0.60   # appearance_memory.py'deki DENEYSEL esikle ayni
 # Gercek veride (5dk kalabalik koridor) ~16.6 yeni gorunum-ID/dk olculdu --
-# eski MAX_UNKNOWN_ENTRIES=50 bu yukte ~3dk hafiza suresine denk geliyordu,
-# asil kisitlayan LRU idi (UNKNOWN_EXPIRE_SECONDS nominal degerine hic
-# ulasmiyordu). Asagidaki degerler bu olcume gore buyutuldu -- DENEYSEL.
+# 50 kayitlik bir tavan bu yukte ~3dk hafiza suresine denk gelir; asil
+# kisitlayan LRU olur ve UNKNOWN_EXPIRE_SECONDS nominal degerine hic
+# ulasilmaz. Asagidaki degerler bu olcume gore secildi -- DENEYSEL.
 UNKNOWN_EXPIRE_SECONDS = 10 * 60
 MAX_UNKNOWN_ENTRIES = 150
 
@@ -38,8 +38,8 @@ MAX_UNKNOWN_ENTRIES = 150
 # 0.190 max 0.764. Esik bazli hata orani: 0.70'te tek-denemelik yanlis-
 # pozitif orani %0.4 -- UNKNOWN_SIMILARITY_THRESHOLD'un (0.60) uzerinde
 # bilerek gorunur bir marj var.
-# ONEMLI: "2 vurusla risk karesi alinir" (%0.4^2) varsayimi test edildi ve
-# YANLIS cikti -- gercek olculen bilesik oran %0.35, neredeyse tek-deneme
+# ONEMLI: 2 vurus riski karesine (%0.4^2) indirmez -- gercek olculen
+# bilesik oran %0.35, neredeyse tek-deneme
 # kadar (iki vurus bagimsiz degil: ayni kiyafetli kisi cifti ikinci
 # denemede de ayni hatayi tekrarlar). Guvenlik MIN_NAMED_BODY_MATCH_HITS'ten
 # degil bu esigin yuksekliginden geliyor -- ozellik bu yuzden varsayilan
@@ -48,9 +48,9 @@ NAMED_BODY_MATCH_THRESHOLD = 0.70
 
 # --- Renk histogrami: BAGIMSIZ ikinci kanit (bkz. appearance_memory.py) ---
 # NAMED_BODY_MATCH_THRESHOLD (0.70) TEK BASINA govde-eslesmesini neredeyse
-# hic tetiklenemez hale getiriyordu -- gercek veride (85sn, 8 kisilik
-# kalabalik) 1735 "gorunum" denemesinden SIFIRI eslesti (gozlemlendi,
-# 2026-08-20). Sebep yukaridaki olcumde acik: ayni-kisi benzerliginin
+# hic tetiklemez -- gercek veride (85sn, 8 kisilik kalabalik) 1735
+# "gorunum" denemesinden SIFIRI eslesti. Sebep yukaridaki olcumde
+# acik: ayni-kisi benzerliginin
 # MEDYANI (0.649) bu esigin ALTINDA, ustelik farkli-kisi benzerliginin
 # maksimumu (0.764) ayni-kisi medyanindan bile YUKARIDA -- dagilimlar ust
 # ucta cakisiyor, esigi tek basina indirmek yanlis-pozitifi de buyutur.
@@ -70,9 +70,9 @@ NAMED_BODY_COLOR_THRESHOLD = 0.75
 # renk kontrolu bu durumda YANLIŞLIKLA her zaman "tutar" gibi gorunup
 # yumusak-bolge gevsetmesini GUVENSIZ hale getirir (kirmizi/mavi gibi
 # renkli kiyafette calisan renk sinyali, siyah-giyen bir ofis/kurum
-# ortaminda calismaz -- gozlemlendi). Bu yuzden kayitli renk profili
+# ortaminda calismaz). Bu yuzden kayitli renk profili
 # dusuk-doygunluk agirlikliysa yumusak bolge gevsetmesi HIC uygulanmaz,
-# o kimlik icin eski sert esige (0.70) donulur.
+# o kimlik icin sert esik (0.70) kullanilir.
 COLOR_HUE_BINS = 30      # appearance_memory.py _color_histogram ile AYNI olmali
 COLOR_SAT_BINS = 32      # appearance_memory.py _color_histogram ile AYNI olmali
 COLOR_LOW_SAT_BIN_COUNT = 4       # S ekseninin ilk bu kadar bini "dusuk doygunluk" sayilir
@@ -205,7 +205,7 @@ class IdentityRegistry:
 
         Iki asamali kabul (bkz. dosya basi NOT): (1) ReID benzerligi
         NAMED_BODY_MATCH_THRESHOLD (0.70) ustundeyse renk kontrolsuz kabul
-        -- eskisiyle AYNI guvenlik seviyesi. (2) NAMED_BODY_SOFT_THRESHOLD
+        -- tek esikli kabul. (2) NAMED_BODY_SOFT_THRESHOLD
         (0.55) ile 0.70 arasindaki "yumusak bolgede" -- color_hist
         VERILMISSE VE o kimligin kayitli renk profiliyle
         NAMED_BODY_COLOR_THRESHOLD ustunde eslesirse yine kabul; renk
@@ -240,7 +240,7 @@ class IdentityRegistry:
         gordugunde de, periyodik tazelerken de bunu cagirir (create/refresh
         ayrimi yok, resolve_unknown'un aksine buraya YENI id ASLA basilmaz,
         sadece ZATEN var olan gercek bir identity_id'ye yazilir). color_hist
-        verilmezse (ör. enable_named_match kapali cagiran eski kod) sadece
+        verilmezse sadece
         ReID profili guncellenir, renk profiline dokunulmaz."""
         self._named_embeddings[identity_id] = embedding
         if color_hist is not None:

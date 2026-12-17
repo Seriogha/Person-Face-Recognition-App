@@ -81,7 +81,7 @@ class TrackingPipeline:
         self.config = config
         # on_frame: GUI (src/ui) gibi harici cagiranlarin her karede aldigi,
         # cv2.imshow'a ALTERNATIF bir kanca -- (frame, stats_dict) alir. CLI
-        # (main.py) bunu HIC vermez, davranis birebir eskisiyle ayni kalir.
+        # (main.py) bunu vermez, kareler cv2 penceresinde gosterilir.
         self.on_frame = on_frame
         # stop_event: dislaridan (ör. GUI'nin "Durdur" butonu) dongunun
         # 'q' tusu beklemeden temiz kapanmasini saglayan threading.Event.
@@ -89,7 +89,7 @@ class TrackingPipeline:
         # show_stats_overlay: GUI kendi istatistik kartlarini gosterdigi
         # icin karenin sol-ust kosesine YAZI BASMASINA gerek yok (bkz.
         # src/ui/capture_worker.py) -- CLI (main.py) icin varsayilan True,
-        # eski cv2 penceresi davranisi degismez.
+        # istatistikler cv2 penceresindeki karenin uzerine yazilir.
         self.show_stats_overlay = True
         model_path = self.config.get("model.yolo_weights", "models/pretrained/yolov8m.pt")
         conf = self.config.get("model.confidence_threshold", 0.45)
@@ -106,7 +106,7 @@ class TrackingPipeline:
         self.output_dir = self.config.get("video.output_dir", "outputs/videos")
         self.data_dir = self.config.get("video.data_dir", "outputs/counts")
         # Karesi karesine "[TAKİP] Yeni HAM ID atandı" gibi ayrıntılı loglar --
-        # normal kullanımda terminali doldurmasın diye kapalı, ByteTrack'in kendi
+        # normal kullanımda terminali doldurmasın diye kapalı, tracker'ın kendi
         # takip davranışını incelerken app_config.yaml'dan açılabilir.
         self.debug = self.config.get("video.debug", False)
 
@@ -310,8 +310,8 @@ class TrackingPipeline:
                 # baglanan track'lerin ekran etiketi de guncellenir --
                 # aksi halde bu eslesme sadece CSV/giris-cikiste gorunur,
                 # ekranda hep ciplak "ID: N" kalirdi ve "yuz hic gormedi"
-                # ile "govdeyle de eslesemedi" ekranda AYIRT EDILEMEZDI
-                # (gozlemlendi). display_id<=0 (saf gorunum tahmini,
+                # ile "govdeyle de eslesemedi" ekranda AYIRT EDILEMEZDI.
+                # display_id<=0 (saf gorunum tahmini,
                 # SQLite'ta karsiligi yok) icin isim YOK, dokunulmaz.
                 if overridden_tids:
                     for i, (tid, display_id) in enumerate(zip(mature_track_ids, display_ids)):

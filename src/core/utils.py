@@ -54,24 +54,16 @@ def _draw_filled_rounded_rect(frame, pt1, pt2, color, radius=8, alpha=0.85):
 
 
 def draw_tracking_info(frame, boxes, track_ids, names=None, statuses=None, display_ids=None):
-    """Kare uzerine kutu + (varsa) etiket cizer. Kutu RENGI HAM, stabil
-    track_id'ye gore -- aksi halde yuz taninca renk aninda "sicrar"
-    (kullaniciya titreme gibi gorunur, halbuki alttaki takip kopmadi).
+    """Kare uzerine kutu ve (varsa) etiket cizer.
 
-    Etiketteki numara ARTIK ham track_id DEGIL, display_ids ile verilen
-    KALICI identity_id ("#3" gibi) -- identity_store.db'deki (SQLite)
-    GERCEK, anlamli kimlik numarasi. Ham track_id'nin ekranda gosterilmesi
-    kafa karistirici bulunmustu ("bu numara neyin nesi"); identity_id ise
-    tam tersine anlamli -- review_identities.py/GUI'deki "Onay Bekleyenler"
-    tablosundaki SATIR ile birebir eslesir. name None (henuz kimse
-    taninmadi) oldugu surece display_id de yok sayilir -- SADECE kutu
-    cizilir, henuz hicbir anlami olmayan bir numara gosterilmez.
-    statuses'ta 'pending_review' olanlara "Onay Bekliyor" eklenir --
-    sistemin kendi kaydettigi (henuz onaylanmamis) kisileri ayirt etmek
-    icin. 'body_match' olanlara "Görünümle" eklenir -- yuzle DEGIL,
-    appearance_memory'nin govde-gorunumuyle bagladigi kisiler (bkz.
-    tracking_pipeline.py) -- yuz-onayli bir eslesmeden daha dusuk
-    guvenle, ayirt edilsin diye.
+    Kutu rengi ham track_id'ye gore sabittir; yuz taninca renk degismez,
+    boylece takip kopmadigi surece kutu ayni renkte kalir. Etiketteki
+    numara, display_ids ile verilen kalici identity_id'dir ("#3" gibi;
+    identity_store.db'deki kayitla ve GUI'deki "Onay Bekleyenler"
+    tablosundaki satirla ayni). name None ise (kisi henuz taninmadi)
+    sadece kutu cizilir. statuses'ta 'pending_review' olanlara
+    "Onay Bekliyor", 'body_match' olanlara (yuzle degil, govde
+    gorunumuyle baglananlar, bkz. tracking_pipeline.py) "Görünümle" eklenir.
     """
     if names is None:
         names = [None] * len(boxes)
